@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fight for Feast</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Fredoka One', cursive;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef, #a8edea);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            animation: backgroundShift 8s ease-in-out infinite alternate;
+        }
+        
+        @keyframes backgroundShift {
+            0% { background: linear-gradient(135deg, #ff9a9e, #fecfef, #a8edea); }
+            100% { background: linear-gradient(135deg, #a8edea, #fecfef, #ff9a9e); }
+        }
+        
+        .title {
+            font-size: 3em;
+            color: #ff4757;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+            background: linear-gradient(45deg, #ff4757, #ff6b7d, #ffa502);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+        
+        .game-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(10, 60px);
+            gap: 2px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 5px solid #ffa502;
+        }
+        
+        .cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            border-radius: 10px;
+            position: relative;
+            transition: all 0.3s ease;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        /* Different colors for each cell */
+        .cell:nth-child(1) { background: linear-gradient(135deg, #ff6b6b, #ee5a52); }
+        .cell:nth-child(2) { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .cell:nth-child(3) { background: linear-gradient(135deg, #45b7d1, #3498db); }
+        .cell:nth-child(4) { background: linear-gradient(135deg, #96ceb4, #81b894); }
+        .cell:nth-child(5) { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+        .cell:nth-child(6) { background: linear-gradient(135deg, #a8edea, #89cdf1); }
+        .cell:nth-child(7) { background: linear-gradient(135deg, #d299c2, #c589a1); }
+        .cell:nth-child(8) { background: linear-gradient(135deg, #fad0c4, #f8b195); }
+        .cell:nth-child(9) { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
+        .cell:nth-child(10) { background: linear-gradient(135deg, #fddb92, #d1a054); }
+        .cell:nth-child(11) { background: linear-gradient(135deg, #ff9a9e, #fad0c4); }
+        .cell:nth-child(12) { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+        .cell:nth-child(13) { background: linear-gradient(135deg, #74b9ff, #0984e3); }
+        .cell:nth-child(14) { background: linear-gradient(135deg, #55a3ff, #0974d3); }
+        .cell:nth-child(15) { background: linear-gradient(135deg, #fd79a8, #fdcb6e); }
+        .cell:nth-child(16) { background: linear-gradient(135deg, #e17055, #d63031); }
+        .cell:nth-child(17) { background: linear-gradient(135deg, #00b894, #00cec9); }
+        .cell:nth-child(18) { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+        .cell:nth-child(19) { background: linear-gradient(135deg, #ff7675, #e84393); }
+        .cell:nth-child(20) { background: linear-gradient(135deg, #00b894, #55efc4); }
+        
+        /* Continue pattern for remaining cells */
+        .cell:nth-child(n+21) {
+            background: linear-gradient(135deg, 
+                hsl(calc(var(--i) * 15), 70%, 60%), 
+                hsl(calc(var(--i) * 15 + 30), 70%, 50%)
+            );
+        }
+        
+        .cell.finish {
+            background: linear-gradient(135deg, #00b894, #00a085, #55efc4) !important;
+            font-size: 30px;
+            animation: celebration 2s ease-in-out infinite;
+            box-shadow: 0 0 30px #00b894;
+        }
+        
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .player {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            z-index: 20;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border: 3px solid white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+        
+        .player.player1 {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            top: 5px;
+            left: 5px;
+        }
+        
+        .player.player2 {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            top: 5px;
+            right: 5px;
+        }
+        
+        .controls {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 3px solid #ffa502;
+        }
+        
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff7675, #e84393);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px #ff7675; }
+            100% { box-shadow: 0 0 40px #e84393; }
+        }
+        
+        .dice:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .dice.rolling {
+            animation: roll 1s ease-in-out;
+        }
+        
+        @keyframes roll {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        button {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+        }
+        
+        button:disabled {
+            background: #ddd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .current-player {
+            font-size: 20px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: white;
+        }
+        
+        .snake {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 25px;
+            z-index: 15;
+            animation: slither 2s ease-in-out infinite;
+        }
+        
+        @keyframes slither {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scaleX(1); }
+            50% { transform: translate(-50%, -50%) rotate(5deg) scaleX(-1); }
+        }
+        
+        .bird {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 25px;
+            z-index: 15;
+            animation: fly 2s ease-in-out infinite;
+        }
+        
+        @keyframes fly {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-5deg); }
+            50% { transform: translate(-50%, -50%) rotate(5deg) scale(1.1); }
+        }
+        
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 18px;
+            z-index: 1000;
+            border: 3px solid white;
+        }
+        
+        .sparkle {
+            position: absolute;
+            color: #ffd700;
+            font-size: 20px;
+            animation: sparkle 2s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 25;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" onclick="toggleSound()" id="soundToggle">🔊</button>
+    <h1 class="title">🍖 Fight for Feast! 🍖</h1>
+    
+    <div class="game-container">
+        <div class="board" id="board"></div>
+        
+        <div class="controls">
+            <div class="current-player" id="currentPlayer">Player 1's Turn</div>
+            <div class="dice" id="dice">🎲</div>
+            <button onclick="rollDice()" id="rollButton">Roll Dice!</button>
+            <button onclick="resetGame()" style="background: linear-gradient(135deg, #e17055, #d63031);">New Game</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPlayer = 1;
+        let player1Position = 1;
+        let player2Position = 1;
+        let gameActive = true;
+        let soundEnabled = true;
+        
+        // SWAPPED: Snakes take you DOWN, Birds take you UP
+        const snakes = {
+            16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78
+        };
+        
+        const birds = {
+            1: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 99
+        };
+        
+        // Simple sound system using HTML5 Audio
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            try {
+                // Create different sounds using frequency and duration
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                let frequency, duration, waveType;
+                
+                switch(type) {
+                    case 'dice':
+                        frequency = 400;
+                        duration = 0.2;
+                        waveType = 'square';
+                        break;
+                    case 'move':
+                        frequency = 300;
+                        duration = 0.1;
+                        waveType = 'sawtooth';
+                        break;
+                    case 'snake':
+                        frequency = 200;
+                        duration = 1.0;
+                        waveType = 'sawtooth';
+                        break;
+                    case 'bird':
+                        frequency = 800;
+                        duration = 0.8;
+                        waveType = 'sine';
+                        break;
+                    case 'sparkle':
+                        frequency = 800;
+                        duration = 0.3;
+                        waveType = 'sine';
+                        break;
+                    case 'win':
+                        frequency = 523;
+                        duration = 0.5;
+                        waveType = 'sine';
+                        break;
+                    case 'switch':
+                        frequency = 350;
+                        duration = 0.2;
+                        waveType = 'triangle';
+                        break;
+                    default:
+                        frequency = 400;
+                        duration = 0.2;
+                        waveType = 'sine';
+                }
+                
+                oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                oscillator.type = waveType;
+                
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + duration);
+                
+                // Close context after use to prevent memory leaks
+                setTimeout(() => audioCtx.close(), duration * 1000 + 100);
+                
+            } catch (e) {
+                console.log('Audio not supported or failed');
+            }
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (soundEnabled) {
+                playSound('switch');
+            }
+        }
+        
+        function createBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            // Create all 100 cells in proper snakes & ladders order
+            const boardNumbers = [];
+            
+            // Generate board numbers (alternating rows)
+            for (let row = 10; row >= 1; row--) {
+                if (row % 2 === 0) {
+                    // Even rows: left to right
+                    for (let col = 1; col <= 10; col++) {
+                        boardNumbers.push((row - 1) * 10 + col);
+                    }
+                } else {
+                    // Odd rows: right to left
+                    for (let col = 10; col >= 1; col--) {
+                        boardNumbers.push((row - 1) * 10 + col);
+                    }
+                }
+            }
+            
+            // Create cells
+            boardNumbers.forEach((num, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.id = `cell-${num}`;
+                cell.style.setProperty('--i', index);
+                
+                if (num === 100) {
+                    cell.classList.add('finish');
+                    cell.innerHTML = '🍽️';
+                } else {
+                    cell.textContent = num;
+                }
+                
+                // Add snakes (go DOWN)
+                if (snakes[num]) {
+                    const snake = document.createElement('div');
+                    snake.className = 'snake';
+                    snake.innerHTML = '🐍';
+                    cell.appendChild(snake);
+                }
+                
+                // Add birds (go UP)
+                if (birds[num]) {
+                    const bird = document.createElement('div');
+                    bird.className = 'bird';
+                    bird.innerHTML = '🦅';
+                    cell.appendChild(bird);
+                }
+                
+                board.appendChild(cell);
+            });
+            
+            updatePlayerPositions();
+        }
+        
+        function updatePlayerPositions() {
+            // Remove existing players
+            document.querySelectorAll('.player').forEach(p => p.remove());
+            
+            // Add players to their positions
+            const cell1 = document.getElementById(`cell-${player1Position}`);
+            const cell2 = document.getElementById(`cell-${player2Position}`);
+            
+            if (cell1) {
+                const player1 = document.createElement('div');
+                player1.className = 'player player1';
+                cell1.appendChild(player1);
+            }
+            
+            if (cell2) {
+                const player2 = document.createElement('div');
+                player2.className = 'player player2';
+                cell2.appendChild(player2);
+            }
+        }
+        
+        function rollDice() {
+            if (!gameActive) return;
+            
+            const dice = document.getElementById('dice');
+            const rollButton = document.getElementById('rollButton');
+            
+            dice.classList.add('rolling');
+            rollButton.disabled = true;
+            
+            playSound('dice');
+            
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                dice.textContent = Math.floor(Math.random() * 6) + 1;
+                rollCount++;
+                
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    dice.textContent = finalRoll;
+                    dice.classList.remove('rolling');
+                    
+                    playSound('move');
+                    movePlayer(finalRoll);
+                    
+                    setTimeout(() => {
+                        rollButton.disabled = false;
+                    }, 1500);
+                }
+            }, 100);
+        }
+        
+        function movePlayer(steps) {
+            let currentPosition = currentPlayer === 1 ? player1Position : player2Position;
+            let newPosition = Math.min(currentPosition + steps, 100);
+            
+            if (currentPlayer === 1) {
+                player1Position = newPosition;
+            } else {
+                player2Position = newPosition;
+            }
+            
+            updatePlayerPositions();
+            
+            setTimeout(() => {
+                checkSpecialPositions(newPosition);
+            }, 800);
+        }
+        
+        function checkSpecialPositions(position) {
+            let message = '';
+            let newPosition = position;
+            
+            if (snakes[position]) {
+                newPosition = snakes[position];
+                message = `🐍 Oh no! Bitten by a snake! Sliding down to ${newPosition}! 🐍`;
+                showMessage(message);
+                addSparkles(document.getElementById(`cell-${newPosition}`));
+                playSound('snake');
+                
+            } else if (birds[position]) {
+                newPosition = birds[position];
+                message = `🦅 Amazing! A friendly bird lifts you up to ${newPosition}! 🦅`;
+                showMessage(message);
+                addSparkles(document.getElementById(`cell-${newPosition}`));
+                playSound('bird');
+            }
+            
+            if (newPosition !== position) {
+                setTimeout(() => {
+                    if (currentPlayer === 1) {
+                        player1Position = newPosition;
+                    } else {
+                        player2Position = newPosition;
+                    }
+                    updatePlayerPositions();
+                }, 1000);
+            }
+            
+            setTimeout(() => {
+                if (newPosition === 100) {
+                    gameWon();
+                } else {
+                    switchPlayer();
+                }
+            }, message ? 2000 : 500);
+        }
+        
+        function showMessage(text) {
+            const message = document.createElement('div');
+            message.className = 'message';
+            message.textContent = text;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 2000);
+        }
+        
+        function addSparkles(cell) {
+            if (!cell) return;
+            
+            playSound('sparkle');
+            
+            for (let i = 0; i < 5; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.innerHTML = '✨';
+                sparkle.style.left = Math.random() * 60 + 'px';
+                sparkle.style.top = Math.random() * 60 + 'px';
+                cell.appendChild(sparkle);
+                
+                setTimeout(() => sparkle.remove(), 2000);
+            }
+        }
+        
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            document.getElementById('currentPlayer').textContent = `Player ${currentPlayer}'s Turn`;
+            playSound('switch');
+        }
+        
+        function gameWon() {
+            gameActive = false;
+            showMessage(`🎉 Player ${currentPlayer} wins the feast! 🍽️ Congratulations! 🎉`);
+            document.getElementById('currentPlayer').textContent = `🏆 Player ${currentPlayer} Wins! 🏆`;
+            
+            // Victory sound sequence
+            playSound('win');
+            setTimeout(() => playSound('win'), 300);
+            setTimeout(() => playSound('win'), 600);
+            
+            const winnerCell = document.getElementById('cell-100');
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => addSparkles(winnerCell), i * 200);
+            }
+        }
+        
+        function resetGame() {
+            currentPlayer = 1;
+            player1Position = 1;
+            player2Position = 1;
+            gameActive = true;
+            document.getElementById('currentPlayer').textContent = "Player 1's Turn";
+            document.getElementById('dice').textContent = '🎲';
+            
+            updatePlayerPositions();
+        }
+        
+        // Initialize game when page loads
+        window.onload = function() {
+            createBoard();
+        };
+    </script>
+</body>
+</html>
